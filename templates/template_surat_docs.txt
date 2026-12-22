@@ -1,0 +1,32 @@
+[ DOKUMEN DEMO — BUKAN SURAT RESMI ]
+
+UNIVERSITAS CONTOH (DEMO)
+Bagian Layanan Akademik
+Jl. Contoh No. 1, Kota Contoh
+
+{{judul_surat}}
+Nomor: {{nomor_surat}}
+
+Yang bertanda tangan di bawah ini, Bagian Layanan Akademik Universitas Contoh (DEMO), menerangkan bahwa:
+
+Nama	: {{nama}}
+NIM	: {{nim}}
+Program Studi	: {{prodi}}
+Fakultas	: {{fakultas}}
+Semester	: {{semester}}
+Angkatan	: {{angkatan}}
+
+adalah mahasiswa yang terdaftar dan berstatus aktif pada Universitas Contoh (DEMO).
+
+Surat ini diberikan untuk keperluan: {{keperluan}}.
+
+Demikian surat ini dibuat untuk dipergunakan sebagaimana mestinya.
+
+Kota Contoh, {{tanggal}}
+
+Bagian Layanan Akademik
+Universitas Contoh (DEMO)
+
+Disetujui secara elektronik oleh admin melalui sistem otomatisasi (DEMO).
+
+Dokumen ini dibuat otomatis untuk keperluan Tugas Besar mata kuliah RPA / Agentic AI. Seluruh data bersifat fiktif. Tidak sah untuk keperluan apa pun.

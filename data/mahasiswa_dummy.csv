@@ -1,0 +1,21 @@
+nim,nama,prodi,fakultas,angkatan,semester,status,email
+1301230001,Andi Pratama,Informatika,Fakultas Informatika,2023,5,aktif,andi.pratama@example.com
+1301230002,Bunga Lestari,Informatika,Fakultas Informatika,2023,5,aktif,bunga.lestari@example.com
+1301230003,Citra Maharani,Informatika,Fakultas Informatika,2023,5,cuti,citra.maharani@example.com
+1301220004,Dimas Saputra,Informatika,Fakultas Informatika,2022,7,aktif,dimas.saputra@example.com
+1301220005,Eka Wulandari,Informatika,Fakultas Informatika,2022,7,aktif,eka.wulandari@example.com
+1302230006,Fajar Nugroho,Sistem Informasi,Fakultas Rekayasa Industri,2023,5,aktif,fajar.nugroho@example.com
+1302230007,Gita Permatasari,Sistem Informasi,Fakultas Rekayasa Industri,2023,5,aktif,gita.permatasari@example.com
+1302220008,Hendra Wijaya,Sistem Informasi,Fakultas Rekayasa Industri,2022,7,aktif,hendra.wijaya@example.com
+1302240009,Intan Sari,Sistem Informasi,Fakultas Rekayasa Industri,2024,3,aktif,intan.sari@example.com
+1302200010,Joko Susilo,Sistem Informasi,Fakultas Rekayasa Industri,2020,11,lulus,joko.susilo@example.com
+1303230011,Kartika Dewi,Teknik Elektro,Fakultas Teknik Elektro,2023,5,aktif,kartika.dewi@example.com
+1303230012,Lukman Hakim,Teknik Elektro,Fakultas Teknik Elektro,2023,5,aktif,lukman.hakim@example.com
+1303240013,Maya Anggraini,Teknik Elektro,Fakultas Teknik Elektro,2024,3,aktif,maya.anggraini@example.com
+1303220014,Nanda Kurniawan,Teknik Elektro,Fakultas Teknik Elektro,2022,7,cuti,nanda.kurniawan@example.com
+1304230015,Oktaviani Putri,Teknik Industri,Fakultas Rekayasa Industri,2023,5,aktif,oktaviani.putri@example.com
+1304230016,Putra Ramadhan,Teknik Industri,Fakultas Rekayasa Industri,2023,5,aktif,putra.ramadhan@example.com
+1304240017,Qori Amalia,Teknik Industri,Fakultas Rekayasa Industri,2024,3,aktif,qori.amalia@example.com
+1305230018,Rizal Firmansyah,Desain Komunikasi Visual,Fakultas Industri Kreatif,2023,5,aktif,rizal.firmansyah@example.com
+1305220019,Salsabila Rahma,Desain Komunikasi Visual,Fakultas Industri Kreatif,2022,7,aktif,salsabila.rahma@example.com
+1305240020,Teguh Santoso,Desain Komunikasi Visual,Fakultas Industri Kreatif,2024,3,aktif,teguh.santoso@example.com

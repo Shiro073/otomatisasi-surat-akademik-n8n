@@ -1,0 +1,38 @@
+# n8n untuk Tubes Otomatisasi Surat Akademik.
+# Nilai ${...} diambil otomatis dari file .env (tidak di-commit).
+# ngrok dijalankan terpisah di host: ngrok http --url=<NGROK_DOMAIN> 5678
+
+services:
+  n8n:
+    # Versi dikunci (stable per 30 Nov 2026). Jangan diganti ke "latest".
+    image: n8nio/n8n:2.49.9
+    container_name: n8n-tubes
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # Zona waktu: TZ untuk sistem/Code node, GENERIC_TIMEZONE untuk node jadwal
+      - TZ=Asia/Jakarta
+      - GENERIC_TIMEZONE=Asia/Jakarta
+
+      # URL publik dari ngrok, dipakai n8n saat mendaftarkan webhook Telegram.
+      # N8N_WEBHOOK_URL tersedia sejak n8n 2.30 (pengganti WEBHOOK_URL).
+      - N8N_WEBHOOK_URL=https://${NGROK_DOMAIN:?Isi NGROK_DOMAIN di .env}/
+      # n8n berada di belakang satu reverse proxy (ngrok)
+      - N8N_PROXY_HOPS=1
+
+      # Kunci enkripsi credential. Simpan cadangannya; kalau hilang,
+      # semua credential di n8n harus dibuat ulang.
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:?Isi N8N_ENCRYPTION_KEY di .env}
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+
+      # Izinkan workflow membaca $env.ADMIN_CHAT_ID (bukan secret).
+      # Ditulis eksplisit agar tidak bergantung pada nilai default versi n8n.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - ADMIN_CHAT_ID=${ADMIN_CHAT_ID:?Isi ADMIN_CHAT_ID di .env}
+    volumes:
+      # Data n8n (workflow, credential, eksekusi) disimpan di named volume
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:

@@ -1,0 +1,15 @@
+# Secret
+.env
+.env.*
+!.env.example
+client_secret*.json
+*credentials*.json
+
+# Data lokal n8n (bila suatu saat memakai bind mount)
+n8n_data/
+local-files/
+
+# Lain-lain
+*.log
+.DS_Store
+Thumbs.db

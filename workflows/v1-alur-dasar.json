@@ -1,0 +1,1423 @@
+{
+  "name": "v1-alur-dasar",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d8cf4f7-cee7-42b3-b0df-a63d10a2e81e",
+      "name": "Telegram Trigger",
+      "webhookId": "73b82799-87b7-4c09-a64f-36094725c767"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ !!$json.callback_query }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "0ef724de-91b9-4e6d-a935-daa90bcf59dc"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "tombol"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8565938f-678f-4465-8071-c078b12c806a",
+                    "leftValue": "={{ !!$json.message }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pesan"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "cddd0a93-f2d6-4bbe-830b-6ba551c9bea5",
+      "name": "Jenis Update"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ============================================================\n// v1 - Code node \"Parse Perintah\"\n// Mode   : Run Once for Each Item\n// Masuk  : data dari Telegram Trigger (cabang PESAN MAHASISWA)\n// Tugas  : membaca pesan berformat tetap lalu memvalidasinya\n// Format : /surat <jenis_surat> <nim> <keperluan...>\n// Contoh : /surat aktif_kuliah 1301230001 pengajuan beasiswa\n// ============================================================\n\n// Daftar jenis surat yang diizinkan (aturan wajib no. 4: enum)\nconst JENIS_VALID = ['aktif_kuliah', 'pengantar_magang', 'pengantar_penelitian'];\n\n// Teks bantuan yang dikirim bila format salah (Parse Mode: HTML)\nconst BANTUAN =\n  'Format permohonan:\\n' +\n  '<code>/surat jenis_surat NIM keperluan</code>\\n\\n' +\n  'Jenis surat: <code>aktif_kuliah</code>, <code>pengantar_magang</code>, <code>pengantar_penelitian</code>\\n\\n' +\n  'Contoh:\\n<code>/surat aktif_kuliah 1301230001 pengajuan beasiswa</code>';\n\n// Ambil teks pesan dan chat ID pengirim\nconst pesan = $json.message || {};\nconst teks = (pesan.text || '').trim();\nconst chatId = pesan.chat ? pesan.chat.id : null;\n\n// Nilai awal hasil\nconst hasil = {\n  chat_id: chatId,\n  valid: false,\n  alasan: '',\n  balasan: '',\n  jenis_surat: '',\n  nim: '',\n  keperluan: '',\n};\n\n// 1) Pesan bukan perintah /surat (misalnya /start atau \"halo\")\nif (!teks.startsWith('/surat')) {\n  hasil.alasan = 'BUKAN_PERINTAH';\n  hasil.balasan = 'Halo! Bot ini melayani permohonan surat akademik (DEMO).\\n\\n' + BANTUAN;\n  return { json: hasil };\n}\n\n// 2) Pecah teks berdasarkan spasi\nconst bagian = teks.split(/\\s+/);\nconst jenis = (bagian[1] || '').toLowerCase();\nconst nim = bagian[2] || '';\nconst keperluan = bagian.slice(3).join(' ').trim();\n\n// 3) Validasi satu per satu\nif (!JENIS_VALID.includes(jenis)) {\n  hasil.alasan = 'JENIS_TIDAK_DIKENAL';\n  hasil.balasan = 'Jenis surat tidak dikenal.\\n\\n' + BANTUAN;\n} else if (!/^\\d{10}$/.test(nim)) {\n  hasil.alasan = 'NIM_TIDAK_VALID';\n  hasil.balasan = 'NIM harus 10 digit angka.\\n\\n' + BANTUAN;\n} else if (keperluan.length < 3) {\n  hasil.alasan = 'KEPERLUAN_KOSONG';\n  hasil.balasan = 'Keperluan surat belum diisi.\\n\\n' + BANTUAN;\n} else {\n  // Semua lolos\n  hasil.valid = true;\n  hasil.jenis_surat = jenis;\n  hasil.nim = nim;\n  hasil.keperluan = keperluan;\n}\n\nreturn { json: hasil };\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        96
+      ],
+      "id": "102a36df-ad17-4da4-82c7-708aee773991",
+      "name": "Parse Perintah"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3a753e60-c836-487f-94f6-3390f0690d76",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        96
+      ],
+      "id": "f776128b-01b1-4e6f-8925-7609c57eef88",
+      "name": "Perintah Valid?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.balasan }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        192
+      ],
+      "id": "c88f8768-57e1-40ec-8f73-dc98d88dcefc",
+      "name": "Balas Format Salah",
+      "webhookId": "ae4ad796-e9a3-46be-90f1-e5a993c68d51"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "mahasiswa",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "nim",
+              "lookupValue": "={{ $json.nim }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        0
+      ],
+      "id": "f773a811-69d7-4b76-972c-cceeef3db1f5",
+      "name": "Cari Mahasiswa",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// v1 - Code node \"Cek & Siapkan Data\"\n// Mode   : Run Once for All Items\n// Masuk  : hasil Google Sheets \"Cari Mahasiswa\" (tab mahasiswa)\n//          (node Sheets diberi setting \"Always Output Data\" = ON,\n//           supaya tetap mengirim 1 item kosong bila NIM tidak ada)\n// Tugas  : 1) cek NIM terdaftar  2) cek status aktif\n//          3) siapkan semua data untuk mengisi template surat\n// ============================================================\n\n// Judul surat untuk setiap jenis_surat (sama dengan templates/template_surat.md)\nconst JUDUL = {\n  aktif_kuliah: 'SURAT KETERANGAN AKTIF KULIAH',\n  pengantar_magang: 'SURAT PENGANTAR MAGANG',\n  pengantar_penelitian: 'SURAT PENGANTAR PENELITIAN',\n};\nconst BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',\n  'Agustus', 'September', 'Oktober', 'November', 'Desember'];\nconst ROMAWI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];\n\n// Data permohonan dari node \"Parse Perintah\"\nconst p = $('Parse Perintah').first().json;\n\n// Cari baris yang NIM-nya sama persis (NIM dibandingkan sebagai teks)\nconst baris = $input.all()\n  .map((item) => item.json)\n  .find((r) => String(r.nim || '').trim() === p.nim);\n\n// Hasil awal: belum boleh lanjut\nconst hasil = { lanjut: false, chat_id: p.chat_id, nim: p.nim, alasan: '', balasan: '' };\n\n// 1) NIM tidak ada di tab mahasiswa\nif (!baris) {\n  hasil.alasan = 'NIM_TIDAK_TERDAFTAR';\n  hasil.balasan = 'NIM <code>' + p.nim + '</code> tidak terdaftar. Periksa kembali NIM kamu.';\n  return [{ json: hasil }];\n}\n\n// 2) Mahasiswa cuti / lulus tidak boleh mengajukan surat\nconst status = String(baris.status || '').trim().toLowerCase();\nif (status !== 'aktif') {\n  hasil.alasan = 'STATUS_TIDAK_AKTIF';\n  hasil.balasan = 'Permohonan ditolak: status mahasiswa NIM <code>' + p.nim + '</code> adalah <b>' +\n    status + '</b>. Surat hanya dapat diajukan oleh mahasiswa berstatus aktif.';\n  return [{ json: hasil }];\n}\n\n// 3) Lolos: siapkan waktu WIB (UTC + 7 jam)\nconst wib = new Date(Date.now() + 7 * 60 * 60 * 1000);\nconst dua = (n) => String(n).padStart(2, '0');\nconst th = wib.getUTCFullYear();\nconst bl = wib.getUTCMonth(); // 0 = Januari\nconst tg = wib.getUTCDate();\nconst waktu = th + '-' + dua(bl + 1) + '-' + dua(tg) + ' ' +\n  dua(wib.getUTCHours()) + ':' + dua(wib.getUTCMinutes()) + ':' + dua(wib.getUTCSeconds());\n\n// Nomor urut dari ID eksekusi n8n (selalu bertambah); cadangan: 4 digit terakhir waktu\nconst idEksekusi = String($execution.id);\nconst urut = /^\\d+$/.test(idEksekusi) ? idEksekusi.padStart(4, '0') : String(Date.now()).slice(-4);\n\nconst id_permohonan = 'REQ-' + th + dua(bl + 1) + dua(tg) + '-' + urut;\n\nreturn [{\n  json: {\n    lanjut: true,\n    chat_id: p.chat_id,\n    id_permohonan: id_permohonan,\n    waktu: waktu,\n    jenis_surat: p.jenis_surat,\n    keperluan: p.keperluan,\n    // Isi placeholder template\n    nomor_surat: 'DEMO/' + urut + '/' + ROMAWI[bl] + '/' + th,\n    judul_surat: JUDUL[p.jenis_surat],\n    nama: baris.nama,\n    nim: p.nim,\n    prodi: baris.prodi,\n    fakultas: baris.fakultas,\n    semester: String(baris.semester),\n    angkatan: String(baris.angkatan),\n    tanggal: tg + ' ' + BULAN[bl] + ' ' + th,\n    // Nama file salinan dokumen & PDF\n    nama_file: id_permohonan + '_' + p.jenis_surat + '_' + p.nim,\n  },\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "7388f4ff-86da-4736-bf9d-9a471601dc89",
+      "name": "Cek & Siapkan Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7cec77dc-e36d-48b7-8219-38c74470f182",
+              "leftValue": "={{ $json.lanjut }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "63a831b4-cb1d-48d9-9ca2-71c41857997e",
+      "name": "Boleh Diproses?"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "ID_TEMPLATE_DOCS_KAMU",
+          "mode": "id"
+        },
+        "name": "={{ $json.nama_file }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "6333d322-95ac-4240-8b18-468f91d72bf5",
+      "name": "Salin Template"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Salin Template').first().json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "={{ $('Cek & Siapkan Data').first().json.nama_file }}.pdf"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2016,
+        -96
+      ],
+      "id": "3049fec8-eabf-4d17-97bd-b475b1ef1c48",
+      "name": "Unduh PDF"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{nomor_surat}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.nomor_surat }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{judul_surat}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.judul_surat }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{nama}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.nama }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{nim}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.nim }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{prodi}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.prodi }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{fakultas}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.fakultas }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{semester}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.semester }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{angkatan}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.angkatan }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{keperluan}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.keperluan }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{tanggal}}",
+              "replaceText": "={{ $('Cek & Siapkan Data').first().json.tanggal }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "14d358a9-e0fe-4b6a-bf23-25a14d9926e9",
+      "name": "Isi Placeholder"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Cek & Siapkan Data').first().json.nama_file }}.pdf",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "ID_FOLDER_DRIVE_KAMU",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2240,
+        -96
+      ],
+      "id": "52b52116-3e0b-4996-bc6b-e4e7b640c7d7",
+      "name": "Simpan PDF"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 598327661,
+          "mode": "list",
+          "cachedResultName": "permohonan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=598327661"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_permohonan": "={{ $('Cek & Siapkan Data').first().json.id_permohonan }}",
+            "waktu": "={{ $('Cek & Siapkan Data').first().json.waktu }}",
+            "chat_id": "={{ $('Cek & Siapkan Data').first().json.chat_id }}",
+            "nama": "={{ $('Cek & Siapkan Data').first().json.nama }}",
+            "nim": "={{ $('Cek & Siapkan Data').first().json.nim }}",
+            "jenis_surat": "={{ $('Cek & Siapkan Data').first().json.jenis_surat }}",
+            "keperluan": "={{ $('Cek & Siapkan Data').first().json.keperluan }}",
+            "status": "MENUNGGU",
+            "pdf_url": "=https://drive.google.com/file/d/{{ $json.id }}/view"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_permohonan",
+              "displayName": "id_permohonan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "waktu",
+              "displayName": "waktu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nim",
+              "displayName": "nim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "jenis_surat",
+              "displayName": "jenis_surat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keperluan",
+              "displayName": "keperluan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pdf_url",
+              "displayName": "pdf_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "waktu_keputusan",
+              "displayName": "waktu_keputusan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "catatan_admin",
+              "displayName": "catatan_admin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2464,
+        -96
+      ],
+      "id": "93b1341d-c78d-4ef3-9594-c4da3f34e185",
+      "name": "Catat Permohonan"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// v1 - Code node \"Lampirkan PDF\"\n// Mode   : Run Once for All Items\n// Masuk  : hasil Google Sheets \"Catat Permohonan\" (hanya JSON)\n// Tugas  : 1) menempelkan lagi file PDF dari node \"Unduh PDF\"\n//             (binary hilang setelah lewat node Simpan PDF & Sheets)\n//          2) menyiapkan teks caption untuk admin & balasan mahasiswa\n//          3) menyiapkan data tombol (callback_data) Setujui / Tolak\n// ============================================================\n\n// Data permohonan & file PDF dari node sebelumnya\nconst d = $('Cek & Siapkan Data').first().json;\nconst pdf = $('Unduh PDF').first().binary; // berisi field binary \"data\"\n\n// Amankan teks bebas dari pengguna agar tidak merusak format HTML Telegram\nconst aman = (t) => String(t || '')\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;');\n\n// Caption Telegram maksimal 1024 karakter, jadi keperluan yang panjang dipotong\n// (teks lengkapnya tetap ada di PDF dan Google Sheets)\nconst keperluan = String(d.keperluan || '');\nconst keperluanSingkat = keperluan.length > 300 ? keperluan.slice(0, 300) + '...' : keperluan;\n\n// Caption untuk admin (Parse Mode: HTML)\nconst caption =\n  '<b>Permohonan surat baru (DEMO)</b>\\n' +\n  'ID: <code>' + d.id_permohonan + '</code>\\n' +\n  'Jenis: ' + d.judul_surat + '\\n' +\n  'Nama: ' + aman(d.nama) + '\\n' +\n  'NIM: <code>' + d.nim + '</code>\\n' +\n  'Prodi: ' + aman(d.prodi) + '\\n' +\n  'Keperluan: ' + aman(keperluanSingkat) + '\\n\\n' +\n  'Silakan periksa PDF, lalu pilih Setujui atau Tolak.';\n\n// Balasan untuk mahasiswa\nconst balasan =\n  'Permohonan kamu sudah diterima ✅\\n' +\n  'ID: <code>' + d.id_permohonan + '</code>\\n' +\n  'Jenis: ' + d.judul_surat + '\\n\\n' +\n  'Status: <b>MENUNGGU</b> persetujuan admin. Kamu akan diberi kabar lewat chat ini.';\n\nreturn [{\n  json: {\n    id_permohonan: d.id_permohonan,\n    chat_id: d.chat_id,\n    caption: caption,\n    balasan: balasan,\n    // Isi tombol. Format \"aksi|id_permohonan\" (maks. 64 byte, aturan Telegram)\n    cb_setuju: 'setuju|' + d.id_permohonan,\n    cb_tolak: 'tolak|' + d.id_permohonan,\n  },\n  binary: pdf, // PDF ditempelkan lagi → bisa dikirim node Telegram \"Send Document\"\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        -96
+      ],
+      "id": "dadccdb2-1eef-4455-828f-8f1b723780a8",
+      "name": "Lampirkan PDF"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $env.ADMIN_CHAT_ID }}",
+        "binaryData": true,
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Setujui",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.cb_setuju }}"
+                    }
+                  },
+                  {
+                    "text": "❌ Tolak",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.cb_tolak }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "caption": "={{ $json.caption }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2912,
+        -96
+      ],
+      "id": "765e9e29-b338-4b0b-864d-1db22f07c11b",
+      "name": "Kirim ke Admin",
+      "webhookId": "106f2927-947a-41b2-9cb1-412295e4e089"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Lampirkan PDF').first().json.chat_id }}",
+        "text": "={{ $('Lampirkan PDF').first().json.balasan }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3136,
+        -96
+      ],
+      "id": "6bb056bc-2ced-4b8f-a575-7da352d58d3f",
+      "name": "Balas Mahasiswa",
+      "webhookId": "6eba800c-a818-4420-b307-a8bc744486c8"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 460343318,
+          "mode": "list",
+          "cachedResultName": "log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=460343318"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "waktu": "={{ $now.toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "id_permohonan": "={{ $('Lampirkan PDF').first().json.id_permohonan }}",
+            "chat_id": "={{ $('Lampirkan PDF').first().json.chat_id }}",
+            "langkah": "PERMOHONAN_DIBUAT",
+            "status": "MENUNGGU",
+            "detail": "PDF dikirim ke admin"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "waktu",
+              "displayName": "waktu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_permohonan",
+              "displayName": "id_permohonan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "langkah",
+              "displayName": "langkah",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3360,
+        -96
+      ],
+      "id": "699719fa-97ee-48c9-9afc-d6c044efbc56",
+      "name": "Catat Log"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 598327661,
+          "mode": "list",
+          "cachedResultName": "permohonan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=598327661"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id_permohonan",
+              "lookupValue": "={{ $json.callback_query.data.split('|')[1] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        -80
+      ],
+      "id": "67a739a8-9db4-4071-acff-511422596d56",
+      "name": "Cari Permohonan",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// v1 - Code node \"Cek Keputusan\"\n// Mode   : Run Once for All Items\n// Masuk  : hasil Google Sheets \"Cari Permohonan\" (tab permohonan)\n//          (Always Output Data = ON, supaya tetap jalan bila tidak ketemu)\n// Tugas  : 1) pastikan yang menekan tombol adalah ADMIN\n//          2) pastikan permohonan ada dan masih MENUNGGU\n//          3) siapkan status, pesan mahasiswa, dan pesan admin\n// Catatan: keputusan HANYA dari tombol admin, bukan dari LLM.\n// ============================================================\n\n// Data klik tombol dari Telegram\nconst cq = $('Telegram Trigger').first().json.callback_query;\nconst pengirim = String(cq.from.id);\nconst admin = String($env.ADMIN_CHAT_ID || '').trim();\n\n// Isi tombol: \"setuju|REQ-20261220-0019\" atau \"tolak|REQ-...\"\nconst cocok = /^(setuju|tolak)\\|(REQ-\\d{8}-\\d+)$/.exec(cq.data || '');\nconst aksi = cocok ? cocok[1] : '';\nconst id = cocok ? cocok[2] : '';\n\n// Waktu WIB (UTC + 7 jam), format 2026-12-20 20:35:40\nconst waktu = new Date(Date.now() + 7 * 60 * 60 * 1000)\n  .toISOString().slice(0, 19).replace('T', ' ');\n\n// Hasil awal: belum boleh lanjut\nconst hasil = {\n  lanjut: false,\n  disetujui: false,\n  query_id: cq.id,\n  id_permohonan: id,\n  chat_id: pengirim,       // untuk log: siapa yang menekan tombol\n  waktu_keputusan: waktu,\n  status: 'DITOLAK_SISTEM', // untuk log bila klik tidak sah\n  pesan_admin: '',\n  detail: '',\n};\n\n// Hentikan proses dengan alasan tertentu\nconst berhenti = (pesan, detail) => {\n  hasil.pesan_admin = pesan;\n  hasil.detail = detail;\n  return [{ json: hasil }];\n};\n\n// 1) Hanya admin yang boleh memutuskan\nif (admin === '' || pengirim !== admin) {\n  return berhenti('Kamu bukan admin. Keputusan tidak diproses.', 'Tombol ditekan oleh bukan admin');\n}\n\n// 2) Isi tombol harus sesuai format\nif (!cocok) {\n  return berhenti('Data tombol tidak dikenal.', 'callback_data tidak valid');\n}\n\n// 3) Permohonan harus ada di tab permohonan\nconst baris = $input.all()\n  .map((item) => item.json)\n  .find((r) => String(r.id_permohonan || '').trim() === id);\nif (!baris) {\n  return berhenti('Permohonan ' + id + ' tidak ditemukan.', 'ID tidak ada di tab permohonan');\n}\n\n// 4) Satu permohonan hanya boleh diputuskan satu kali\nconst statusLama = String(baris.status || '').trim().toUpperCase();\nif (statusLama !== 'MENUNGGU') {\n  return berhenti('Permohonan ' + id + ' sudah ' + statusLama + '.', 'Sudah diputuskan: ' + statusLama);\n}\n\n// 5) PDF diambil dari pesan yang tombolnya ditekan (file_id Telegram)\nconst pesan = cq.message || {};\nconst fileId = pesan.document ? pesan.document.file_id : '';\nconst disetujui = aksi === 'setuju';\nif (disetujui && !fileId) {\n  return berhenti('File PDF tidak ditemukan di pesan ini.', 'file_id kosong');\n}\n\n// Semua lolos: siapkan data keputusan\nconst jenis = String(baris.jenis_surat || '').replace(/_/g, ' ');\nhasil.lanjut = true;\nhasil.disetujui = disetujui;\nhasil.status = disetujui ? 'DISETUJUI' : 'DITOLAK';\nhasil.chat_id_mahasiswa = String(baris.chat_id);\nhasil.file_id = fileId;\nhasil.catatan_admin = disetujui ? 'Disetujui lewat tombol' : 'Ditolak lewat tombol';\nhasil.pesan_admin = id + ' berhasil ' + (disetujui ? 'disetujui' : 'ditolak') + '.';\nhasil.detail = hasil.catatan_admin;\nhasil.pesan_mahasiswa = disetujui\n  ? 'Permohonan kamu <b>DISETUJUI</b> ✅\\nID: <code>' + id + '</code>\\nJenis: surat ' + jenis +\n    '\\n\\nSurat (DEMO) terlampir dalam bentuk PDF.'\n  : 'Permohonan kamu <b>DITOLAK</b> ❌\\nID: <code>' + id + '</code>\\nJenis: surat ' + jenis +\n    '\\n\\nSilakan hubungi admin akademik untuk informasi lebih lanjut.';\n\nreturn [{ json: hasil }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -80
+      ],
+      "id": "0a761674-cd48-478e-98ba-7fa40c70c2ff",
+      "name": "Cek Keputusan"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "39fa596c-161a-4f9c-a906-4088c8cc4cba",
+              "leftValue": "={{ $json.lanjut }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        848,
+        -256
+      ],
+      "id": "a5d948cf-aa38-4199-8cde-94af0d0a579d",
+      "name": "Boleh Diputuskan?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 598327661,
+          "mode": "list",
+          "cachedResultName": "permohonan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=598327661"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_permohonan": "={{ $json.id_permohonan }}",
+            "status": "={{ $json.status }}",
+            "waktu_keputusan": "={{ $json.waktu_keputusan }}",
+            "catatan_admin": "={{ $json.catatan_admin }}"
+          },
+          "matchingColumns": [
+            "id_permohonan"
+          ],
+          "schema": [
+            {
+              "id": "id_permohonan",
+              "displayName": "id_permohonan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "waktu",
+              "displayName": "waktu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nim",
+              "displayName": "nim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "jenis_surat",
+              "displayName": "jenis_surat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "keperluan",
+              "displayName": "keperluan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pdf_url",
+              "displayName": "pdf_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "waktu_keputusan",
+              "displayName": "waktu_keputusan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "catatan_admin",
+              "displayName": "catatan_admin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        -352
+      ],
+      "id": "b4f7fcf8-85cc-41ca-942a-808daeb4fece",
+      "name": "Update Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "27f251ea-e4f9-452f-b6fd-4f04a50cd28b",
+              "leftValue": "={{ $('Cek Keputusan').first().json.disetujui }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1296,
+        -352
+      ],
+      "id": "47a0208c-35d6-4f60-ae1a-abea9b68e17c",
+      "name": "Disetujui?"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Cek Keputusan').first().json.chat_id_mahasiswa }}",
+        "file": "={{ $('Cek Keputusan').first().json.file_id }}",
+        "additionalFields": {
+          "caption": "={{ $('Cek Keputusan').first().json.pesan_mahasiswa }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        -448
+      ],
+      "id": "d4e2602b-2254-47cd-97fc-884556708181",
+      "name": "Kirim Surat",
+      "webhookId": "412cf942-14d2-4f4d-9cb3-13c4f3b78eb6"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Cek Keputusan').first().json.chat_id_mahasiswa }}",
+        "text": "={{ $('Cek Keputusan').first().json.pesan_mahasiswa }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1520,
+        -256
+      ],
+      "id": "8120512d-2697-4a00-93b2-720482d0ac72",
+      "name": "Kabari Penolakan",
+      "webhookId": "7a1ed4b4-42ac-449c-9bf7-d1f9f4de8e66"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "ID_SPREADSHEET_KAMU",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 460343318,
+          "mode": "list",
+          "cachedResultName": "log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_SPREADSHEET_KAMU/edit#gid=460343318"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "waktu": "={{ $('Cek Keputusan').first().json.waktu_keputusan }}",
+            "id_permohonan": "={{ $('Cek Keputusan').first().json.id_permohonan }}",
+            "chat_id": "={{ $('Cek Keputusan').first().json.chat_id }}",
+            "langkah": "KEPUTUSAN_ADMIN",
+            "status": "={{ $('Cek Keputusan').first().json.status }}",
+            "detail": "={{ $('Cek Keputusan').first().json.detail }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "waktu",
+              "displayName": "waktu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id_permohonan",
+              "displayName": "id_permohonan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "langkah",
+              "displayName": "langkah",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detail",
+              "displayName": "detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        -656
+      ],
+      "id": "38736351-3282-404d-b11e-2c516ec87831",
+      "name": "Catat Log Keputusan"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Cek Keputusan').first().json.query_id }}",
+        "additionalFields": {
+          "show_alert": true,
+          "text": "={{ $('Cek Keputusan').first().json.pesan_admin }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        -656
+      ],
+      "id": "2638c076-b496-4c19-b843-cef9e2686611",
+      "name": "Jawab Tombol",
+      "webhookId": "7b6a99ce-9bfa-4656-9bbb-ef4d7207cab7"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Jenis Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jenis Update": {
+      "main": [
+        [
+          {
+            "node": "Cari Permohonan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Perintah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Perintah": {
+      "main": [
+        [
+          {
+            "node": "Perintah Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perintah Valid?": {
+      "main": [
+        [
+          {
+            "node": "Cari Mahasiswa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas Format Salah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cari Mahasiswa": {
+      "main": [
+        [
+          {
+            "node": "Cek & Siapkan Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek & Siapkan Data": {
+      "main": [
+        [
+          {
+            "node": "Boleh Diproses?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Boleh Diproses?": {
+      "main": [
+        [
+          {
+            "node": "Salin Template",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Balas Format Salah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salin Template": {
+      "main": [
+        [
+          {
+            "node": "Isi Placeholder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isi Placeholder": {
+      "main": [
+        [
+          {
+            "node": "Unduh PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unduh PDF": {
+      "main": [
+        [
+          {
+            "node": "Simpan PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan PDF": {
+      "main": [
+        [
+          {
+            "node": "Catat Permohonan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Permohonan": {
+      "main": [
+        [
+          {
+            "node": "Lampirkan PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lampirkan PDF": {
+      "main": [
+        [
+          {
+            "node": "Kirim ke Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim ke Admin": {
+      "main": [
+        [
+          {
+            "node": "Balas Mahasiswa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Balas Mahasiswa": {
+      "main": [
+        [
+          {
+            "node": "Catat Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cari Permohonan": {
+      "main": [
+        [
+          {
+            "node": "Cek Keputusan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek Keputusan": {
+      "main": [
+        [
+          {
+            "node": "Boleh Diputuskan?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Boleh Diputuskan?": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Catat Log Keputusan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "Disetujui?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disetujui?": {
+      "main": [
+        [
+          {
+            "node": "Kirim Surat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kabari Penolakan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Surat": {
+      "main": [
+        [
+          {
+            "node": "Catat Log Keputusan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kabari Penolakan": {
+      "main": [
+        [
+          {
+            "node": "Catat Log Keputusan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Catat Log Keputusan": {
+      "main": [
+        [
+          {
+            "node": "Jawab Tombol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {}
+}
